@@ -37,8 +37,20 @@ node tools/publish-app.mjs jp-post-size --publish --queue
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
 - 儲存庫：`peterkuo/jp-post-size`（Public，`main` 分支根目錄發布 GitHub Pages）
 - 正式網址：`https://peterkuo.github.io/jp-post-size/`
+- Pages 部署狀態（GitHub API 驗證）：`status: "built"`、`state: "success"`（deployment `8856217463`）
 - 公開清單標記：`(A) 類硬地區限定` · `data-region="JP"` · `Beta`
+- 公開目錄投遞箱：`publish-app.mjs jp-post-size --publish --queue` 已投遞至 `directory_queue`（待 `webApps` 公關窗口以 `directory-queue.mjs flush` 批次收錄）
+- 本機測試清單：`catalog.local` 已透過 `catalog.mjs --add jp-post-size` 登記
 
 ## 統計、測試結果與待辦
 - 統計：GoatCounter 僅於正式站 `https://peterkuo.github.io/jp-post-size/` 線上開啟時統計一次，排除參數、片段與離線使用。
-- 已測項目與待確認狀態將在完成實測與發布流程後更新於下節。
+- 已測項目（全部 PASS）：
+  - `node tools/prepare-preview.mjs`（`Preview v001`，產生 `offline.html`）
+  - `node --test tools/verify.mjs`（15/15 PASS：含 2026-10 改定運賃、旋轉不變量、離線單檔、`ja`/`en` 回退、18 語公開清單名稱、GoatCounter 隔離、孤兒控件）
+  - `node tools/stability-lint.mjs jp-post-size --strict`（0 error, 0 warn）
+  - `node tools/stability-smoke.mjs jp-post-size`（5/5 gates PASS：clean-load、corrupt-storage、3 viewports zero overflow、offline-mode、rapid-clicks）
+  - `node tools/knowledge-check.mjs jp-post-size`（0 error, 0 warn）
+  - 完整無頭 Edge CDP Hit-Test 與流程驗證（1280×800 及 390×844 `ja`/`en` 零溢位／零遮擋／手機按鈕 ≥44px、Preset、篩選、資材費切換、Reset＋4.5s Undo Toast、Help 彈窗、`file://offline.html` 實開互動）
+- 已知限制與待辦：
+  - 自本機直接連線 `https://peterkuo.github.io/jp-post-size/` 發生 TCP 連線逾時（`ConnectTimeoutError` / `curl (28)`），可能受限於本機網路對 `*.github.io` 之直連路由，建議使用者於手機／桌機瀏覽器實測正式站，並由 `webApps` 公關窗口執行 `directory-queue.mjs flush` 完成公開目錄收錄（記得標記 `data-region="JP"` 與 `Beta` 標籤）。
+  - Beta 轉正式版前待補：5 角色黑盒假人驗貨（`PERSONA-QA.md`）與全 18 語系 UI 或正式語系例外核准。
