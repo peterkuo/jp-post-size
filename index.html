@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Japan Post &amp; Mercari cheapest shipping tier finder (Region: JP). Enter L×W×H (cm) and weight (g) to rank postage and anonymous Mercari shipping offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="JP Post &amp; Mercari Shipping">
+  <meta property="og:description" content="Enter package L×W×H (cm) and weight (g) to instantly rank cheapest Japan Post and Mercari anonymous shipping tiers offline.">
+  <title>JP Post &amp; Mercari Shipping</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./shipping.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <div class="title-row">
+          <strong data-text="appTitle">JP Post &amp; Mercari Shipping</strong>
+          <span class="region-pill" data-text="regionBadge">Japan (JP)</span>
+        </div>
+        <small id="version" dir="ltr"></small>
+      </div>
+      <div class="header-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
+      <span id="fatalText">Unexpected error occurred.</span>
+      <button id="fatalRecover" type="button">Reset &amp; Reload</button>
+    </div>
+
+    <section class="panel input-panel" aria-label="Package dimensions and weight">
+      <div class="preset-bar">
+        <span class="preset-label" data-text="presetsLabel">Presets</span>
+        <div class="preset-chips">
+          <button id="presetCard" type="button" class="chip" data-preset="18,12,1,30" data-text="presetCard">Cards / Thin</button>
+          <button id="presetBook" type="button" class="chip" data-preset="19,13,2,180" data-text="presetBook">Paperback</button>
+          <button id="presetCloth" type="button" class="chip" data-preset="28,21,3,350" data-text="presetCloth">Apparel 3cm</button>
+          <button id="presetBox60" type="button" class="chip" data-preset="25,20,12,800" data-text="presetBox60">Box 60-size</button>
+        </div>
+        <button id="reset" type="button" class="ghost-btn" data-text="clear">Reset</button>
+      </div>
+
+      <div class="dim-grid">
+        <label class="field" for="dimL">
+          <span class="field-label" data-text="lengthLabel">Length</span>
+          <div class="input-wrap">
+            <input id="dimL" type="number" min="0.1" max="300" step="0.1" inputmode="decimal" placeholder="22">
+            <span class="unit" aria-hidden="true">cm</span>
+          </div>
+        </label>
+        <label class="field" for="dimW">
+          <span class="field-label" data-text="widthLabel">Width</span>
+          <div class="input-wrap">
+            <input id="dimW" type="number" min="0.1" max="300" step="0.1" inputmode="decimal" placeholder="15">
+            <span class="unit" aria-hidden="true">cm</span>
+          </div>
+        </label>
+        <label class="field" for="dimH">
+          <span class="field-label" data-text="heightLabel">Thickness</span>
+          <div class="input-wrap">
+            <input id="dimH" type="number" min="0.1" max="300" step="0.1" inputmode="decimal" placeholder="2.5">
+            <span class="unit" aria-hidden="true">cm</span>
+          </div>
+        </label>
+        <label class="field field-weight" for="weightG">
+          <span class="field-label" data-text="weightLabel">Weight</span>
+          <div class="input-wrap">
+            <input id="weightG" type="number" min="1" max="50000" step="1" inputmode="numeric" placeholder="150">
+            <span class="unit" aria-hidden="true">g</span>
+          </div>
+        </label>
+      </div>
+
+      <div class="filter-bar">
+        <div class="scope-group" role="group" aria-label="Carrier filter">
+          <button id="scopeAll" type="button" class="seg active" data-scope="all" aria-pressed="true" data-text="scopeAll">All</button>
+          <button id="scopeMercari" type="button" class="seg" data-scope="mercari" aria-pressed="false" data-text="scopeMercari">Mercari</button>
+          <button id="scopeJpPost" type="button" class="seg" data-scope="jp-post" aria-pressed="false" data-text="scopeJpPost">Japan Post</button>
+        </div>
+        <label class="mat-toggle" for="includeMaterials">
+          <input id="includeMaterials" type="checkbox" checked>
+          <span data-text="includeMaterials">Include box/seal fee</span>
+        </label>
+      </div>
+    </section>
+
+    <section id="summaryCard" class="panel winner-panel" aria-live="polite">
+      <div id="summarySpec" class="summary-spec" data-text="summaryEmpty">Enter L, W, and H (cm) to rank shipping tiers by lowest cost.</div>
+      <div id="cheapestBanner" class="cheapest-banner" hidden>
+        <div class="cheapest-meta">
+          <span class="cheapest-badge" data-text="cheapestLabel">Cheapest</span>
+          <strong id="cheapestName"></strong>
+          <small id="cheapestDetail"></small>
+        </div>
+        <div id="cheapestPrice" class="cheapest-price" dir="ltr"></div>
+      </div>
+    </section>
+
+    <section class="results-section" aria-label="Shipping options">
+      <div class="results-header">
+        <h2 id="eligibleHeading" class="section-heading" data-text="eligibleHeading">Eligible Options (Lowest Cost First)</h2>
+        <button id="share" type="button" class="share-btn" data-text="shareBtn">Share result &amp; link</button>
+      </div>
+      <p id="emptyMsg" class="empty-msg" hidden></p>
+      <ul id="eligibleList" class="tier-list"></ul>
+
+      <details id="ineligibleDetails" class="ineligible-box" hidden>
+        <summary id="ineligibleSummary"></summary>
+        <ul id="ineligibleList" class="ineligible-list"></ul>
+      </details>
+
+      <p class="disclaimer" data-text="disclaimer">For local estimation only; not formal legal or tax advice.</p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <div class="help-guide">
+      <h3 data-text="helpIntroTitle">How to use &amp; Rate Basis (Japan Only)</h3>
+      <p data-rich="helpStep1"></p>
+      <p data-rich="helpStep2"></p>
+      <p data-rich="helpStep3"></p>
+      <p class="disclaimer-help" data-text="disclaimer"></p>
+    </div>
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="jp-post-size.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=jp-post-size&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">Explore more apps by TaiOne ↗</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button id="toastUndo" type="button" hidden></button>
+  </div>
+</body>
+</html>

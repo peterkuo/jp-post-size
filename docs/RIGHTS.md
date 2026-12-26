@@ -1,0 +1,17 @@
+# jp-post-size 素材與授權
+
+起始程式、共用工具與範本架構來自本機 `webapp-kit`（MIT License）。產品運算引擎（`shipping.js`）、日英文案與 `tools/icons.mjs` 原創包裹圖示（180/192/512px PNG）均為本專案自製，採 MIT License（Copyright (c) 2026 TaiOne）。TaiOne 僅作個人筆名，商標已查核過，不再重複查核。
+
+| 內容與來源 | 權利人與授權 | 修改與散布條件 | 聲明位置及查核日期 |
+| --- | --- | --- | --- |
+| 共用範本與工具架構（`webapp-kit`） | TaiOne · MIT | 保留 MIT 聲明 | `LICENSE`（2026-12-26） |
+| 原創運費判定模組與圖示（`shipping.js`, `tools/icons.mjs`） | TaiOne · MIT | 保留 MIT 聲明 | `LICENSE`（2026-12-26） |
+| 運費規則公開資訊（日本郵便・メルカリ公式公開基準） | 事實性費率與規格資訊 | 僅供試算參考，非官方授權或代理 | `README.md`、`index.html`（2026-12-26） |
+
+## 歷史版本
+
+每次封存核對原版 `LICENSE`、第三方素材與再散布條件，保留原始署名及完整授權。封存自乾淨的單檔，為隔離偏好、限制連線與下載加入必要程式，未新增外部服務。歷史檔不載入統計，排除重大風險版時也要撤下檔案。
+
+## 瀏覽統計（2026-12-26）
+
+正式站以 [GoatCounter 計數端點](https://www.goatcounter.com/help/pixel) 統計連線瀏覽。未散布第三方統計程式。固定路徑 `/jp-post-size/` 和標題，排除網址參數、操作與輸入。見[隱私說明](https://www.goatcounter.com/help/privacy)和[使用條款](https://www.goatcounter.com/help/terms)。公開說明見 `README.md`，下載離線版不啟用。
