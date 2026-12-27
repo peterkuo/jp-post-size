@@ -54,3 +54,5 @@ node tools/publish-app.mjs jp-post-size --publish --queue
 - 已知限制與待辦：
   - 自本機直接連線 `https://peterkuo.github.io/jp-post-size/` 發生 TCP 連線逾時（`ConnectTimeoutError` / `curl (28)`），可能受限於本機網路對 `*.github.io` 之直連路由，建議使用者於手機／桌機瀏覽器實測正式站，並由 `webApps` 公關窗口執行 `directory-queue.mjs flush` 完成公開目錄收錄（記得標記 `data-region="JP"` 與 `Beta` 標籤）。
   - Beta 轉正式版前待補：5 角色黑盒假人驗貨（`PERSONA-QA.md`）與全 18 語系 UI 或正式語系例外核准。
+
+- 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
