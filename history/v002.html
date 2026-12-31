@@ -1,0 +1,2177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Japan Post &amp; Mercari cheapest shipping tier finder (Region: JP). Enter L×W×H (cm) and weight (g) to rank postage and anonymous Mercari shipping offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="JP Post &amp; Mercari Shipping">
+  <meta property="og:description" content="Enter package L×W×H (cm) and weight (g) to instantly rank cheapest Japan Post and Mercari anonymous shipping tiers offline.">
+  <title>JP Post &amp; Mercari Shipping</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-muted: #eceae0;
+  --ink: #2c382f;
+  --ink-soft: #5c665d;
+  --accent: #345747;
+  --accent-soft: #e6efe9;
+  --warn: #8c5a18;
+  --warn-bg: #fbf4e4;
+  --line: #dfddd2;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 32px;
+  font: 100%/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(28px, 4.5svh, 52px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 20px; }
+}
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+main {
+  width: min(100%, 46rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+
+/* Header */
+header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.brand {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.title-row strong {
+  font-size: clamp(1.06rem, 2.6vw, 1.24rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.region-pill {
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+header small {
+  font-size: .78rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+header small .byline {
+  opacity: .84;
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+button, select, #offline {
+  min-width: 44px;
+  min-height: 44px;
+  font: inherit;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+  color: inherit;
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#language {
+  min-width: max(6.8rem, 108px);
+  max-width: none;
+  font-size: .92rem;
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+#help {
+  font-weight: 600;
+  padding: 8px 14px;
+}
+button:active { filter: brightness(.91); }
+:focus-visible { outline: 3px solid #246454; outline-offset: 2px; }
+
+.fatal-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  color: var(--warn);
+  border: 1px solid #e6d5b2;
+  font-size: .9rem;
+}
+.fatal-banner[hidden] { display: none; }
+
+/* Panels */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+  min-width: 0;
+}
+.input-panel {
+  display: grid;
+  gap: 12px;
+}
+
+/* Presets & Reset */
+.preset-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.preset-label {
+  font-size: .78rem;
+  color: var(--ink-soft);
+  margin-inline-end: 2px;
+}
+.preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1 1 auto;
+}
+.chip {
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: .82rem;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.chip.active {
+  background: var(--accent);
+  color: #fff;
+}
+.ghost-btn {
+  min-height: 44px;
+  padding: 6px 11px;
+  font-size: .82rem;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+/* Dimension & Weight Inputs */
+.dim-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 560px) {
+  .dim-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.field-label {
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.input-wrap {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  padding-inline: 10px 8px;
+  min-height: 46px;
+}
+.input-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px #34574726;
+}
+.input-wrap input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 600 1.08rem/1.2 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  padding: 8px 0;
+  outline: none;
+}
+.input-wrap input::placeholder {
+  color: #9aa097;
+  font-weight: 400;
+}
+.unit {
+  font-size: .82rem;
+  color: var(--ink-soft);
+  margin-inline-start: 4px;
+  flex-shrink: 0;
+}
+
+/* Filters */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.scope-group {
+  display: inline-flex;
+  background: var(--surface-muted);
+  padding: 3px;
+  border-radius: 12px;
+  gap: 2px;
+  max-width: 100%;
+}
+.seg {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: .86rem;
+  font-weight: 500;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.seg.active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px #0001;
+}
+.mat-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: .85rem;
+  color: var(--ink);
+  cursor: pointer;
+  padding-inline: 4px;
+}
+.mat-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+/* Winner Summary */
+.winner-panel {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+}
+.summary-spec {
+  font-size: .86rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.cheapest-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  border: 1px solid #c9dcd0;
+}
+.cheapest-banner[hidden] { display: none; }
+.cheapest-meta {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.cheapest-badge {
+  display: inline-block;
+  width: fit-content;
+  font-size: .72rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+}
+.cheapest-meta strong {
+  font-size: 1.05rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.cheapest-meta small {
+  font-size: .8rem;
+  color: var(--ink-soft);
+}
+.cheapest-price {
+  font-size: clamp(1.45rem, 4.5vw, 1.85rem);
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Results List */
+.results-section {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.section-heading {
+  margin: 0;
+  font-size: .95rem;
+  font-weight: 600;
+}
+.share-btn {
+  min-height: 44px;
+  padding: 6px 14px;
+  font-size: .85rem;
+  font-weight: 600;
+  background: var(--accent);
+  color: #fff;
+  white-space: nowrap;
+}
+.share-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+.empty-msg {
+  margin: 0;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: .9rem;
+}
+.empty-msg[hidden] { display: none; }
+
+.tier-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.tier-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.tier-card.is-top {
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.tier-main {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.tier-title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tier-rank {
+  font-size: .74rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.tier-card.is-top .tier-rank {
+  color: var(--accent);
+}
+.carrier-tag {
+  font-size: .72rem;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+.carrier-tag.is-mercari {
+  background: #f3ece7;
+  color: #7c382a;
+}
+.carrier-tag.is-jp {
+  background: #eef2ec;
+  color: #345747;
+}
+.tier-name {
+  font-weight: 600;
+  font-size: .98rem;
+  overflow-wrap: anywhere;
+}
+.tier-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: .76rem;
+  color: var(--ink-soft);
+}
+.tag-pill {
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.tag-pill.is-good {
+  border-color: #c8dcd0;
+  color: var(--accent);
+}
+.tier-caution {
+  font-size: .78rem;
+  color: var(--warn);
+  background: var(--warn-bg);
+  padding: 3px 8px;
+  border-radius: 6px;
+  width: fit-content;
+}
+.tier-price-col {
+  text-align: end;
+  display: grid;
+  gap: 2px;
+  justify-items: end;
+}
+.tier-price {
+  font-size: 1.24rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tier-subprice {
+  font-size: .74rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Ineligible Collapsible */
+.ineligible-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0 14px;
+}
+.ineligible-box[hidden] { display: none; }
+.ineligible-box summary {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.ineligible-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 10px;
+  display: grid;
+  gap: 6px;
+}
+.ineligible-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  font-size: .82rem;
+}
+.ineligible-item strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.ineligible-reason {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.disclaimer {
+  margin: 2px 0 0;
+  font-size: .78rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.disclaimer-help {
+  margin: .6rem 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: .84rem;
+  color: var(--ink-soft);
+}
+
+/* Dialog */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d; }
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+h2 { margin: 0; }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem; }
+p { margin-top: .25rem; }
+.help-guide p { font-size: .92rem; line-height: 1.55; }
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none; }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.25rem; padding-top: 1rem; font-size: .9rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#update[hidden] { display: none; }
+#update { max-width: 100%; margin-top: .75rem; padding: 8px 12px; border-radius: 10px; background: var(--surface-muted); overflow-wrap: anywhere; }
+#update:disabled { opacity: .6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem; }
+#offline { overflow-wrap: anywhere; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--ink-soft); }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center;
+  font: inherit; color: inherit; background: var(--surface-muted);
+  text-decoration: none; padding: 8px 12px; border-radius: 12px;
+  min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: .72; }
+
+/* Top-Layer Toast (R098 / R099) */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 24rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:not(:popover-open):not(.show) { display: none; }
+#toast:popover-open, #toast.show { opacity: 1; }
+#toast.has-action { pointer-events: auto; }
+#toastUndo {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fff3;
+  color: #fff;
+  font-size: .84rem;
+  font-weight: 600;
+}
+#toastUndo[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <div class="title-row">
+          <strong data-text="appTitle">JP Post &amp; Mercari Shipping</strong>
+          <span class="region-pill" data-text="regionBadge">Japan (JP)</span>
+        </div>
+        <small id="version" dir="ltr"></small>
+      </div>
+      <div class="header-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
+      <span id="fatalText">Unexpected error occurred.</span>
+      <button id="fatalRecover" type="button">Reset &amp; Reload</button>
+    </div>
+
+    <section class="panel input-panel" aria-label="Package dimensions and weight">
+      <div class="preset-bar">
+        <span class="preset-label" data-text="presetsLabel">Presets</span>
+        <div class="preset-chips">
+          <button id="presetCard" type="button" class="chip" data-preset="18,12,1,30" data-text="presetCard">Cards / Thin</button>
+          <button id="presetBook" type="button" class="chip" data-preset="19,13,2,180" data-text="presetBook">Paperback</button>
+          <button id="presetCloth" type="button" class="chip" data-preset="28,21,3,350" data-text="presetCloth">Apparel 3cm</button>
+          <button id="presetBox60" type="button" class="chip" data-preset="25,20,12,800" data-text="presetBox60">Box 60-size</button>
+        </div>
+        <button id="reset" type="button" class="ghost-btn" data-text="clear">Reset</button>
+      </div>
+
+      <div class="dim-grid">
+        <label class="field" for="dimL">
+          <span class="field-label" data-text="lengthLabel">Length</span>
+          <div class="input-wrap">
+            <input id="dimL" type="number" min="0.1" max="300" step="0.1" inputmode="decimal" placeholder="22">
+            <span class="unit" aria-hidden="true">cm</span>
+          </div>
+        </label>
+        <label class="field" for="dimW">
+          <span class="field-label" data-text="widthLabel">Width</span>
+          <div class="input-wrap">
+            <input id="dimW" type="number" min="0.1" max="300" step="0.1" inputmode="decimal" placeholder="15">
+            <span class="unit" aria-hidden="true">cm</span>
+          </div>
+        </label>
+        <label class="field" for="dimH">
+          <span class="field-label" data-text="heightLabel">Thickness</span>
+          <div class="input-wrap">
+            <input id="dimH" type="number" min="0.1" max="300" step="0.1" inputmode="decimal" placeholder="2.5">
+            <span class="unit" aria-hidden="true">cm</span>
+          </div>
+        </label>
+        <label class="field field-weight" for="weightG">
+          <span class="field-label" data-text="weightLabel">Weight</span>
+          <div class="input-wrap">
+            <input id="weightG" type="number" min="1" max="50000" step="1" inputmode="numeric" placeholder="150">
+            <span class="unit" aria-hidden="true">g</span>
+          </div>
+        </label>
+      </div>
+
+      <div class="filter-bar">
+        <div class="scope-group" role="group" aria-label="Carrier filter">
+          <button id="scopeAll" type="button" class="seg active" data-scope="all" aria-pressed="true" data-text="scopeAll">All</button>
+          <button id="scopeMercari" type="button" class="seg" data-scope="mercari" aria-pressed="false" data-text="scopeMercari">Mercari</button>
+          <button id="scopeJpPost" type="button" class="seg" data-scope="jp-post" aria-pressed="false" data-text="scopeJpPost">Japan Post</button>
+        </div>
+        <label class="mat-toggle" for="includeMaterials">
+          <input id="includeMaterials" type="checkbox" checked>
+          <span data-text="includeMaterials">Include box/seal fee</span>
+        </label>
+      </div>
+    </section>
+
+    <section id="summaryCard" class="panel winner-panel" aria-live="polite">
+      <div id="summarySpec" class="summary-spec" data-text="summaryEmpty">Enter L, W, and H (cm) to rank shipping tiers by lowest cost.</div>
+      <div id="cheapestBanner" class="cheapest-banner" hidden>
+        <div class="cheapest-meta">
+          <span class="cheapest-badge" data-text="cheapestLabel">Cheapest</span>
+          <strong id="cheapestName"></strong>
+          <small id="cheapestDetail"></small>
+        </div>
+        <div id="cheapestPrice" class="cheapest-price" dir="ltr"></div>
+      </div>
+    </section>
+
+    <section class="results-section" aria-label="Shipping options">
+      <div class="results-header">
+        <h2 id="eligibleHeading" class="section-heading" data-text="eligibleHeading">Eligible Options (Lowest Cost First)</h2>
+        <button id="share" type="button" class="share-btn" data-text="shareBtn">Share result &amp; link</button>
+      </div>
+      <p id="emptyMsg" class="empty-msg" hidden></p>
+      <ul id="eligibleList" class="tier-list"></ul>
+
+      <details id="ineligibleDetails" class="ineligible-box" hidden>
+        <summary id="ineligibleSummary"></summary>
+        <ul id="ineligibleList" class="ineligible-list"></ul>
+      </details>
+
+      <p class="disclaimer" data-text="disclaimer">For local estimation only; not formal legal or tax advice.</p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <div class="help-guide">
+      <h3 data-text="helpIntroTitle">How to use &amp; Rate Basis (Japan Only)</h3>
+      <p data-rich="helpStep1"></p>
+      <p data-rich="helpStep2"></p>
+      <p data-rich="helpStep3"></p>
+      <p class="disclaimer-help" data-text="disclaimer"></p>
+    </div>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=jp-post-size&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">Explore more apps by TaiOne ↗</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button id="toastUndo" type="button" hidden></button>
+  </div>
+<script>
+const RELEASE = 'v002';
+</script>
+<script>
+'use strict';
+
+// (A) Hard-region-locked JP Beta release: UI provides Japanese (ja) and English (en);
+// all other primary browser languages safely fall back to English (en).
+const messages = {
+  "ja": {
+    "name": "日本語",
+    "appTitle": "郵政・メルカリ最安送料",
+    "regionBadge": "日本国内",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "clear": "リセット",
+    "presetsLabel": "よく使う例",
+    "presetCard": "トレカ・小物",
+    "presetBook": "文庫・コミック",
+    "presetCloth": "服・厚み3cm",
+    "presetBox60": "箱 60サイズ",
+    "lengthLabel": "長さ",
+    "widthLabel": "幅",
+    "heightLabel": "厚さ",
+    "weightLabel": "重さ",
+    "weightHint": "空欄はサイズのみで判定",
+    "scopeAll": "すべて",
+    "scopeMercari": "メルカリ便",
+    "scopeJpPost": "日本郵便",
+    "includeMaterials": "専用資材代を含む",
+    "summaryEmpty": "3辺のサイズ（cm）を入力すると最安順に表示します。",
+    "summarySpec": "長辺 {d1} × 短辺 {d2} × 厚さ {d3} cm｜3辺計 {sum} cm｜{weight}",
+    "weightUnknownTag": "重量未入力（1g換算）",
+    "cheapestLabel": "最安",
+    "cheapestNone": "条件に合う配送方法がありません",
+    "eligibleHeading": "利用できる配送方法（安い順）",
+    "ineligibleHeading": "規格外・利用不可（{count}件）",
+    "shareBtn": "結果・URLを共有",
+    "copiedToast": "結果とリンクをコピーしました",
+    "sharedToast": "共有しました",
+    "resetToast": "入力をリセットしました",
+    "undo": "元に戻す",
+    "restoredToast": "元に戻しました",
+    "noMatches": "サイズまたは重さが対応範囲（3辺計170cm・25kgまで）を超えています。",
+    "disclaimer": "※ 本計算結果はローカル試算の目安であり、正式な法的・税務・契約上の保証ではありません。実際の引受可否・最新運賃は各社の公式規定をご確認ください。（適用地域：日本国内／2026年10月改定基準）",
+    "carrierJpPost": "日本郵便",
+    "carrierMercari": "メルカリ便",
+    "tagTracking": "追跡あり",
+    "tagNoTracking": "追跡なし",
+    "tagAnonymous": "匿名配送",
+    "tagEnvelopeIncluded": "封筒代込",
+    "tagMaterialFee": "送料¥{base}＋資材¥{mat}",
+    "tagBaseOnly": "送料のみ¥{base}",
+    "dropoffPostOrCounter": "ポスト・窓口",
+    "dropoffPostOnly": "ポスト投函",
+    "dropoffCounterOrLargePost": "窓口・大型ポスト",
+    "dropoffYamatoOrCvs": "ヤマト・コンビニ",
+    "dropoffPostOfficeOrLawson": "郵便局・ローソン",
+    "dropoffFaceToFace": "郵便局・ポスト（対面配達）",
+    "variantCompactBox": "専用BOX(箱型)適合",
+    "variantCompactThin": "薄型専用BOX適合",
+    "cautionMinFlat14x9": "最小14×9cm未満のため封筒や宛名札が必要です",
+    "cautionMinLabel14x9": "宛名ラベル貼付のため約14×9cm以上を推奨",
+    "cautionMinNekopos23x115": "最小サイズ23×11.5cm以上が必要です（封筒サイズ注意）",
+    "cautionPostSlotCheck": "厚さ3cm超：ポスト投函口（約3.5〜4cm）に入るか要確認",
+    "cautionThinBoxBulge": "薄型BOXで厚めのため封が閉まるか要確認",
+    "cautionGussetFold": "厚さ3cm超：マチを折って封入する想定です",
+    "cautionPostOfficeOnly120": "120サイズ以上はコンビニ不可（郵便局窓口のみ）",
+    "reasonMaxLength": "長辺 {actual}cm > 上限 {limit}cm",
+    "reasonMaxWidth": "短辺 {actual}cm > 上限 {limit}cm",
+    "reasonMaxThickness": "厚さ {actual}cm > 上限 {limit}cm",
+    "reasonMaxSum": "3辺計 {actual}cm > 上限 {limit}cm",
+    "reasonMaxWeight": "重さ {actual}g > 上限 {limit}g",
+    "reasonPostSlot": "厚さ {actual}cm > ポスト目安 {limit}cm",
+    "reasonPouchLength": "長辺+厚さ {actual}cm > {limit}cm",
+    "reasonPouchWidth": "短辺+厚さ {actual}cm > {limit}cm",
+    "reasonCompactSize": "箱・薄型BOXのサイズ上限外",
+    "name_teikei": "定形郵便",
+    "name_smart-letter": "スマートレター",
+    "name_teikeigai-kikakunai": "定形外郵便（規格内）",
+    "name_teikeigai-kikakugai": "定形外郵便（規格外）",
+    "name_click-post": "クリックポスト",
+    "name_yupacket-jp": "ゆうパケット（一般）",
+    "name_letterpack-light": "レターパックライト",
+    "name_letterpack-plus": "レターパックプラス",
+    "name_yupacket-post-mini": "ゆうパケットポストmini",
+    "name_nekopos": "ネコポス",
+    "name_yupacket-post": "ゆうパケットポスト",
+    "name_yupacket-mercari": "ゆうパケット（メルカリ便）",
+    "name_yupacket-plus": "ゆうパケットプラス",
+    "name_takkyubin-compact": "宅急便コンパクト",
+    "name_rakuraku-takkyubin": "宅急便 {size}サイズ（らくらく）",
+    "name_yuyu-yupack": "ゆうパック {size}サイズ（ゆうゆう）",
+    "helpIntroTitle": "使い方と判定基準（日本国内専用）",
+    "helpStep1": "**縦・横・厚さ（cm）と重さ（g）**を入力すると、自動で長辺順に並べ替えて最安の発送方法から表示します。",
+    "helpStep2": "**2026年10月1日改定**（クリックポスト240円・2kgまで、ゆうパケット一般360円一律）および**2025年11月ネコポス規格拡大**（長辺34cm・3辺計60cm）に対応しています。",
+    "helpStep3": "本ツールは **100%ブラウザ内で計算**し、入力データを外部へ送信しません。日本国内発送専用（地域コード JP）です。",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "otherApps": "TaiOne の他のアプリを見る ↗",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+  },
+  "en": {
+    "name": "English",
+    "appTitle": "JP Post & Mercari Shipping",
+    "regionBadge": "Japan (JP)",
+    "language": "Language",
+    "auto": "Auto",
+    "help": "Help",
+    "close": "Close",
+    "clear": "Reset",
+    "presetsLabel": "Presets",
+    "presetCard": "Cards / Thin",
+    "presetBook": "Paperback",
+    "presetCloth": "Apparel 3cm",
+    "presetBox60": "Box 60-size",
+    "lengthLabel": "Length",
+    "widthLabel": "Width",
+    "heightLabel": "Thickness",
+    "weightLabel": "Weight",
+    "weightHint": "Leave blank to check size only",
+    "scopeAll": "All",
+    "scopeMercari": "Mercari",
+    "scopeJpPost": "Japan Post",
+    "includeMaterials": "Include box/seal fee",
+    "summaryEmpty": "Enter L, W, and H (cm) to rank shipping tiers by lowest cost.",
+    "summarySpec": "Sorted {d1} × {d2} × {d3} cm · Sum {sum} cm · {weight}",
+    "weightUnknownTag": "Weight omitted (1g est.)",
+    "cheapestLabel": "Cheapest",
+    "cheapestNone": "No matching tier found",
+    "eligibleHeading": "Eligible Options (Lowest Cost First)",
+    "ineligibleHeading": "Over Limit / Ineligible ({count})",
+    "shareBtn": "Share result & link",
+    "copiedToast": "Result & link copied",
+    "sharedToast": "Shared",
+    "resetToast": "Inputs cleared",
+    "undo": "Undo",
+    "restoredToast": "Restored",
+    "noMatches": "Package exceeds maximum supported bounds (170 cm sum / 25 kg).",
+    "disclaimer": "For local estimation only; not formal legal or tax advice. Always confirm current acceptance rules and rates with Japan Post / Mercari. (Region: Japan domestic / Oct 2026 rate basis)",
+    "carrierJpPost": "Japan Post",
+    "carrierMercari": "Mercari",
+    "tagTracking": "Tracked",
+    "tagNoTracking": "Untracked",
+    "tagAnonymous": "Anonymous",
+    "tagEnvelopeIncluded": "Envelope incl.",
+    "tagMaterialFee": "Postage ¥{base} + pack ¥{mat}",
+    "tagBaseOnly": "Postage only ¥{base}",
+    "dropoffPostOrCounter": "Postbox / Counter",
+    "dropoffPostOnly": "Postbox only",
+    "dropoffCounterOrLargePost": "Counter / Large slot",
+    "dropoffYamatoOrCvs": "Yamato / Convenience store",
+    "dropoffPostOfficeOrLawson": "Post office / Lawson",
+    "dropoffFaceToFace": "Post office / Postbox (Hand delivery)",
+    "variantCompactBox": "Fits Compact Box",
+    "variantCompactThin": "Fits Thin Compact",
+    "cautionMinFlat14x9": "Below 14×9 cm min; wrap in standard envelope or attach tag",
+    "cautionMinLabel14x9": "Recommend ≥14×9 cm for address label placement",
+    "cautionMinNekopos23x115": "Below 23×11.5 cm min; use larger outer envelope",
+    "cautionPostSlotCheck": "Thickness >3 cm: verify it fits postbox slot (~3.5–4 cm)",
+    "cautionThinBoxBulge": "Check that thin Compact pouch seals cleanly",
+    "cautionGussetFold": "Thickness >3 cm: relies on envelope gusset fold",
+    "cautionPostOfficeOnly120": "Size 120+: Post office counter only (no convenience stores)",
+    "reasonMaxLength": "Longest {actual}cm > {limit}cm",
+    "reasonMaxWidth": "Width {actual}cm > {limit}cm",
+    "reasonMaxThickness": "Thick {actual}cm > {limit}cm",
+    "reasonMaxSum": "Sum {actual}cm > {limit}cm",
+    "reasonMaxWeight": "Weight {actual}g > {limit}g",
+    "reasonPostSlot": "Thick {actual}cm > slot ~{limit}cm",
+    "reasonPouchLength": "L+T {actual}cm > {limit}cm",
+    "reasonPouchWidth": "W+T {actual}cm > {limit}cm",
+    "reasonCompactSize": "Exceeds Compact box dimensions",
+    "name_teikei": "Standard Mail (Teikei)",
+    "name_smart-letter": "Smart Letter",
+    "name_teikeigai-kikakunai": "Non-standard Mail (Kikakunai)",
+    "name_teikeigai-kikakugai": "Non-standard Mail (Kikakugai)",
+    "name_click-post": "Click Post",
+    "name_yupacket-jp": "Yu-Packet (Japan Post)",
+    "name_letterpack-light": "Letter Pack Light",
+    "name_letterpack-plus": "Letter Pack Plus",
+    "name_yupacket-post-mini": "Yu-Packet Post mini",
+    "name_nekopos": "Nekopos (Rakuraku)",
+    "name_yupacket-post": "Yu-Packet Post",
+    "name_yupacket-mercari": "Yu-Packet (Yuyu)",
+    "name_yupacket-plus": "Yu-Packet Plus",
+    "name_takkyubin-compact": "Takkyubin Compact",
+    "name_rakuraku-takkyubin": "Takkyubin Size {size} (Rakuraku)",
+    "name_yuyu-yupack": "Yu-Pack Size {size} (Yuyu)",
+    "helpIntroTitle": "How to use & Rate Basis (Japan Only)",
+    "helpStep1": "Enter **L × W × H (cm)** and **weight (g)** in any order. Dimensions are automatically sorted longest-first to rank cheapest options.",
+    "helpStep2": "Reflects **Oct 1, 2026 Japan Post changes** (Click Post ¥240 / 2 kg, Yu-Packet flat ¥360) and **Nov 2025 Mercari Nekopos expansion** (34 cm / 60 cm sum).",
+    "helpStep3": "Runs **100% locally offline** with zero data upload. Restricted to domestic shipping in **Japan (JP)**.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Japan Post & Mercari Shipping Rate Engine (Region: JP)
+// Rate basis:
+// - Japan Post standard/non-standard/Letter Pack/Smart Letter: 2024-10-01 revision
+// - Japan Post Click Post (¥240, ≤2kg, 34cm/sum 60cm/post slot) & Yu-Packet (¥360 flat): 2026-10-01 revision
+// - Mercari Nekopos (34cm/sum 60cm/3cm/1kg, ¥210): 2025-11-10 expansion, verified 2026-12
+// - Mercari Yu-Packet Post mini / Yu-Packet Post / Yu-Packet / Yu-Packet Plus / Takkyubin Compact / Takkyubin / Yu-Pack: verified 2026-12
+
+const RATE_EFFECTIVE_DATE = '2026-10-01';
+const EPS = 1e-6;
+
+function round1(n) {
+  return Math.round(n * 10) / 10;
+}
+
+function round3(n) {
+  return Math.round(n * 1000) / 1000;
+}
+
+function tierPrice(weight, brackets) {
+  for (const [maxW, price] of brackets) {
+    if (weight <= maxW + EPS) return price;
+  }
+  return null;
+}
+
+const TEIKEIGAI_KIKAKUNAI_BRACKETS = [
+  [50, 140],
+  [100, 180],
+  [150, 270],
+  [250, 320],
+  [500, 510],
+  [1000, 750]
+];
+
+const TEIKEIGAI_KIKAKUGAI_BRACKETS = [
+  [50, 260],
+  [100, 290],
+  [150, 390],
+  [250, 450],
+  [500, 660],
+  [1000, 920],
+  [2000, 1350],
+  [4000, 1750]
+];
+
+const RAKURAKU_PARCEL_TIERS = [
+  { size: 60, maxSum: 60, maxWeight: 2000, price: 750 },
+  { size: 80, maxSum: 80, maxWeight: 5000, price: 850 },
+  { size: 100, maxSum: 100, maxWeight: 10000, price: 1050 },
+  { size: 120, maxSum: 120, maxWeight: 15000, price: 1200 },
+  { size: 140, maxSum: 140, maxWeight: 20000, price: 1450 },
+  { size: 160, maxSum: 160, maxWeight: 25000, price: 1700 }
+];
+
+const YUYU_PARCEL_TIERS = [
+  { size: 60, maxSum: 60, maxWeight: 25000, price: 750 },
+  { size: 80, maxSum: 80, maxWeight: 25000, price: 870 },
+  { size: 100, maxSum: 100, maxWeight: 25000, price: 1070 },
+  { size: 120, maxSum: 120, maxWeight: 25000, price: 1200 },
+  { size: 140, maxSum: 140, maxWeight: 25000, price: 1450 },
+  { size: 160, maxSum: 160, maxWeight: 25000, price: 1700 },
+  { size: 170, maxSum: 170, maxWeight: 25000, price: 1900 }
+];
+
+function normalizeInput(input) {
+  const l = Number(input?.l);
+  const w = Number(input?.w);
+  const h = Number(input?.h);
+  const rawG = input?.g === '' || input?.g === null || input?.g === undefined ? null : Number(input.g);
+  if (!Number.isFinite(l) || !Number.isFinite(w) || !Number.isFinite(h) || l <= 0 || w <= 0 || h <= 0) {
+    return null;
+  }
+  if (l > 300 || w > 300 || h > 300) return null;
+  const weightUnknown = rawG === null;
+  const g = weightUnknown ? 1 : rawG;
+  if (!Number.isFinite(g) || g <= 0 || g > 50000) return null;
+
+  const sorted = [round3(l), round3(w), round3(h)].sort((a, b) => b - a);
+  return {
+    d1: sorted[0],
+    d2: sorted[1],
+    d3: sorted[2],
+    sum: round3(sorted[0] + sorted[1] + sorted[2]),
+    g: round3(g),
+    weightUnknown
+  };
+}
+
+function buildRules() {
+  return [
+    {
+      id: 'teikei',
+      carrier: 'jp-post',
+      tracking: false,
+      anonymous: false,
+      dropoff: 'postOrCounter',
+      materialFee: 0,
+      maxWeight: 50,
+      limitSummary: '23.5×12×1cm · ≤50g',
+      evaluate(pkg) {
+        const reasons = [];
+        if (pkg.d1 > 23.5 + EPS) reasons.push({ code: 'maxLength', actual: pkg.d1, limit: 23.5 });
+        if (pkg.d2 > 12 + EPS) reasons.push({ code: 'maxWidth', actual: pkg.d2, limit: 12 });
+        if (pkg.d3 > 1 + EPS) reasons.push({ code: 'maxThickness', actual: pkg.d3, limit: 1 });
+        if (pkg.g > 50 + EPS) reasons.push({ code: 'maxWeight', actual: pkg.g, limit: 50 });
+        const cautions = [];
+        if (!reasons.length && (pkg.d1 < 14 - EPS || pkg.d2 < 9 - EPS)) {
+          cautions.push('minFlat14x9');
+        }
+        return { eligible: reasons.length === 0, baseFee: 110, reasons, cautions };
+      }
+    },
+    {
+      id: 'yupacket-post-mini',
+      carrier: 'mercari',
+      tracking: true,
+      anonymous: true,
+      dropoff: 'postOnly',
+      materialFee: 20,
+      maxWeight: 2000,
+      limitSummary: '21.1×16.8cm · ≤2kg',
+      evaluate(pkg) {
+        const reasons = [];
+        // Dedicated paper pouch 21.1 x 16.8 cm; thickness consumes envelope width/length
+        if (pkg.d3 > 4.0 + EPS) reasons.push({ code: 'postSlot', actual: pkg.d3, limit: 4.0 });
+        if (pkg.d1 + pkg.d3 > 21.1 + EPS) reasons.push({ code: 'pouchLength', actual: round1(pkg.d1 + pkg.d3), limit: 21.1 });
+        if (pkg.d2 + pkg.d3 > 16.8 + EPS) reasons.push({ code: 'pouchWidth', actual: round1(pkg.d2 + pkg.d3), limit: 16.8 });
+        if (pkg.g > 2000 + EPS) reasons.push({ code: 'maxWeight', actual: pkg.g, limit: 2000 });
+        const cautions = [];
+        if (!reasons.length && pkg.d3 > 3.0 + EPS) cautions.push('postSlotCheck');
+        return { eligible: reasons.length === 0, baseFee: 160, reasons, cautions };
+      }
+    },
+    {
+      id: 'smart-letter',
+      carrier: 'jp-post',
+      tracking: false,
+      anonymous: false,
+      dropoff: 'postOrCounter',
+      materialFee: 0, // envelope included in ¥210
+      envelopeIncluded: true,
+      maxWeight: 1000,
+      limitSummary: '25×17×2cm · ≤1kg',
+      evaluate(pkg) {
+        const reasons = [];
+        if (pkg.d1 > 25 + EPS) reasons.push({ code: 'maxLength', actual: pkg.d1, limit: 25 });
+        if (pkg.d2 > 17 + EPS) reasons.push({ code: 'maxWidth', actual: pkg.d2, limit: 17 });
+        if (pkg.d3 > 2 + EPS) reasons.push({ code: 'maxThickness', actual: pkg.d3, limit: 2 });
+        if (pkg.g > 1000 + EPS) reasons.push({ code: 'maxWeight', actual: pkg.g, limit: 1000 });
+        return { eligible: reasons.length === 0, baseFee: 210, reasons, cautions: [] };
+      }
+    },
+    {
+      id: 'nekopos',
+      carrier: 'mercari',
+      tracking: true,
+      anonymous: true,
+      dropoff: 'yamatoOrCvs',
+      materialFee: 0,
+      maxWeight: 1000,
+      limitSummary: '≤34cm · 計60cm · 厚3cm · ≤1kg',
+      evaluate(pkg) {
+        const reasons = [];
+        if (pkg.d1 > 34 + EPS) reasons.push({ code: 'maxLength', actual: pkg.d1, limit: 34 });
+        if (pkg.sum > 60 + EPS) reasons.push({ code: 'maxSum', actual: pkg.sum, limit: 60 });
+        if (pkg.d3 > 3 + EPS) reasons.push({ code: 'maxThickness', actual: pkg.d3, limit: 3 });
+        if (pkg.g > 1000 + EPS) reasons.push({ code: 'maxWeight', actual: pkg.g, limit: 1000 });
+        const cautions = [];
+        if (!reasons.length && (pkg.d1 < 23 - EPS || pkg.d2 < 11.5 - EPS)) {
+          cautions.push('minNekopos23x115');
+        }
+        return { eligible: reasons.length === 0, baseFee: 210, reasons, cautions };
+      }
+    },
+    {
+      id: 'yupacket-post',
+      carrier: 'mercari',
+      tracking: true,
+      anonymous: true,
+      dropoff: 'postOnly',
+      materialFee: 5,
+      maxWeight: 2000,
+      limitSummary: '≤34cm · 計60cm · ポスト · ≤2kg',
+      evaluate(pkg) {
+        const reasons = [];
+        if (pkg.d1 > 34 + EPS) reasons.push({ code: 'maxLength', actual: pkg.d1, limit: 34 });
+        if (pkg.sum > 60 + EPS) reasons.push({ code: 'maxSum', actual: pkg.sum, limit: 60 });
+        if (pkg.d3 > 4.0 + EPS) reasons.push({ code: 'postSlot', actual: pkg.d3, limit: 4.0 });
+        if (pkg.g > 2000 + EPS) reasons.push({ code: 'maxWeight', actual: pkg.g, limit: 2000 });
+        const cautions = [];
+        if (!reasons.length && pkg.d3 > 3.0 + EPS) cautions.push('postSlotCheck');
+        return { eligible: reasons.length === 0, baseFee: 215, reasons, cautions };
+      }
+    },
+    {
+      id: 'yupacket-mercari',
+      carrier: 'mercari',
+      tracking: true,
+      anonymous: true,
+      dropoff: 'postOfficeOrLawson',
+      materialFee: 0,
+      maxWeight: 1000,
+      limitSummary: '≤34cm · 計60cm · 厚3cm · ≤1kg',
+      evaluate(pkg) {
+        const reasons = [];
+        if (pkg.d1 > 34 + EPS) reasons.push({ code: 'maxLength', actual: pkg.d1, limit: 34 });
+        if (pkg.sum > 60 + EPS) reasons.push({ code: 'maxSum', actual: pkg.sum, limit: 60 });
+        if (pkg.d3 > 3 + EPS) reasons.push({ code: 'maxThickness', actual: pkg.d3, limit: 3 });
+        if (pkg.g > 1000 + EPS) reasons.push({ code: 'maxWeight', actual: pkg.g, limit: 1000 });
+        return { eligible: reasons.length === 0, baseFee: 230, reasons, cautions: [] };
+      }
+    },
+    {
+      id: 'teikeigai-kikakunai',
+      carrier: 'jp-post',
+      tracking: false,
+      anonymous: false,
+      dropoff: 'postOrCounter',
+      materialFee: 0,
+      maxWeight: 1000,
+      limitSummary: '34×25×3cm · ≤1kg',
+      evaluate(pkg) {
+        const reasons = [];
+        if (pkg.d1 > 34 + EPS) reasons.push({ code: 'maxLength', actual: pkg.d1, limit: 34 });
+        if (pkg.d2 > 25 + EPS) reasons.push({ code: 'maxWidth', actual: pkg.d2, limit: 25 });
+        if (pkg.d3 > 3 + EPS) reasons.push({ code: 'maxThickness', actual: pkg.d3, limit: 3 });
+        if (pkg.g > 1000 + EPS) reasons.push({ code: 'maxWeight', actual: pkg.g, limit: 1000 });
+        const baseFee = tierPrice(pkg.g, TEIKEIGAI_KIKAKUNAI_BRACKETS);
+        const cautions = [];
+        if (!reasons.length && (pkg.d1 < 14 - EPS || pkg.d2 < 9 - EPS)) {
+          cautions.push('minFlat14x9');
+        }
+        return { eligible: reasons.length === 0 && baseFee !== null, baseFee: baseFee ?? 750, reasons, cautions };
+      }
+    },
+    {
+      id: 'click-post',
+      carrier: 'jp-post',
+      tracking: true,
+      anonymous: false,
+      dropoff: 'postOnly',
+      materialFee: 0,
+      maxWeight: 2000,
+      limitSummary: '≤34cm · 計60cm · ポスト · ≤2kg',
+      evaluate(pkg) {
+        const reasons = [];
+        if (pkg.d1 > 34 + EPS) reasons.push({ code: 'maxLength', actual: pkg.d1, limit: 34 });
+        if (pkg.sum > 60 + EPS) reasons.push({ code: 'maxSum', actual: pkg.sum, limit: 60 });
+        if (pkg.d3 > 4.0 + EPS) reasons.push({ code: 'postSlot', actual: pkg.d3, limit: 4.0 });
+        if (pkg.g > 2000 + EPS) reasons.push({ code: 'maxWeight', actual: pkg.g, limit: 2000 });
+        const cautions = [];
+        if (!reasons.length && pkg.d3 > 3.0 + EPS) cautions.push('postSlotCheck');
+        if (!reasons.length && (pkg.d1 < 14 - EPS || pkg.d2 < 9 - EPS)) cautions.push('minLabel14x9');
+        return { eligible: reasons.length === 0, baseFee: 240, reasons, cautions };
+      }
+    },
+    {
+      id: 'teikeigai-kikakugai',
+      carrier: 'jp-post',
+      tracking: false,
+      anonymous: false,
+      dropoff: 'counterOrLargePost',
+      materialFee: 0,
+      maxWeight: 4000,
+      limitSummary: '≤60cm · 計90cm · ≤4kg',
+      evaluate(pkg) {
+        const reasons = [];
+        if (pkg.d1 > 60 + EPS) reasons.push({ code: 'maxLength', actual: pkg.d1, limit: 60 });
+        if (pkg.sum > 90 + EPS) reasons.push({ code: 'maxSum', actual: pkg.sum, limit: 90 });
+        if (pkg.g > 4000 + EPS) reasons.push({ code: 'maxWeight', actual: pkg.g, limit: 4000 });
+        const baseFee = tierPrice(pkg.g, TEIKEIGAI_KIKAKUGAI_BRACKETS);
+        return { eligible: reasons.length === 0 && baseFee !== null, baseFee: baseFee ?? 1750, reasons, cautions: [] };
+      }
+    },
+    {
+      id: 'yupacket-jp',
+      carrier: 'jp-post',
+      tracking: true,
+      anonymous: false,
+      dropoff: 'postOrCounter',
+      materialFee: 0,
+      maxWeight: 1000,
+      limitSummary: '≤34cm · 計60cm · 厚3cm · ≤1kg',
+      evaluate(pkg) {
+        const reasons = [];
+        if (pkg.d1 > 34 + EPS) reasons.push({ code: 'maxLength', actual: pkg.d1, limit: 34 });
+        if (pkg.sum > 60 + EPS) reasons.push({ code: 'maxSum', actual: pkg.sum, limit: 60 });
+        if (pkg.d3 > 3 + EPS) reasons.push({ code: 'maxThickness', actual: pkg.d3, limit: 3 });
+        if (pkg.g > 1000 + EPS) reasons.push({ code: 'maxWeight', actual: pkg.g, limit: 1000 });
+        return { eligible: reasons.length === 0, baseFee: 360, reasons, cautions: [] };
+      }
+    },
+    {
+      id: 'letterpack-light',
+      carrier: 'jp-post',
+      tracking: true,
+      anonymous: false,
+      dropoff: 'postOrCounter',
+      materialFee: 0,
+      envelopeIncluded: true,
+      maxWeight: 4000,
+      limitSummary: '34×24.8×3cm · ≤4kg',
+      evaluate(pkg) {
+        const reasons = [];
+        if (pkg.d1 > 34 + EPS) reasons.push({ code: 'maxLength', actual: pkg.d1, limit: 34 });
+        if (pkg.d2 > 24.8 + EPS) reasons.push({ code: 'maxWidth', actual: pkg.d2, limit: 24.8 });
+        if (pkg.d3 > 3 + EPS) reasons.push({ code: 'maxThickness', actual: pkg.d3, limit: 3 });
+        if (pkg.g > 4000 + EPS) reasons.push({ code: 'maxWeight', actual: pkg.g, limit: 4000 });
+        return { eligible: reasons.length === 0, baseFee: 430, reasons, cautions: [] };
+      }
+    },
+    {
+      id: 'yupacket-plus',
+      carrier: 'mercari',
+      tracking: true,
+      anonymous: true,
+      dropoff: 'postOfficeOrLawson',
+      materialFee: 65,
+      maxWeight: 2000,
+      limitSummary: '24×17×7cm · ≤2kg',
+      evaluate(pkg) {
+        const reasons = [];
+        if (pkg.d1 > 24 + EPS) reasons.push({ code: 'maxLength', actual: pkg.d1, limit: 24 });
+        if (pkg.d2 > 17 + EPS) reasons.push({ code: 'maxWidth', actual: pkg.d2, limit: 17 });
+        if (pkg.d3 > 7 + EPS) reasons.push({ code: 'maxThickness', actual: pkg.d3, limit: 7 });
+        if (pkg.g > 2000 + EPS) reasons.push({ code: 'maxWeight', actual: pkg.g, limit: 2000 });
+        return { eligible: reasons.length === 0, baseFee: 450, reasons, cautions: [] };
+      }
+    },
+    {
+      id: 'takkyubin-compact',
+      carrier: 'mercari',
+      tracking: true,
+      anonymous: true,
+      dropoff: 'yamatoOrCvs',
+      materialFee: 70,
+      maxWeight: null,
+      limitSummary: '箱25×20×5cm / 薄型34×24.8cm',
+      evaluate(pkg) {
+        const fitsBox = pkg.d1 <= 25 + EPS && pkg.d2 <= 20 + EPS && pkg.d3 <= 5 + EPS;
+        const extra = Math.max(0, pkg.d3 - 2);
+        const fitsThin = pkg.d3 <= 4.0 + EPS && pkg.d1 + extra <= 34 + EPS && pkg.d2 + extra <= 24.8 + EPS;
+        if (fitsBox || fitsThin) {
+          const variant = fitsBox ? 'compactBox' : 'compactThin';
+          const cautions = !fitsBox && pkg.d3 > 3.0 + EPS ? ['thinBoxBulge'] : [];
+          return { eligible: true, baseFee: 450, reasons: [], cautions, variant };
+        }
+        const reasons = [];
+        if (pkg.d3 > 5 + EPS) reasons.push({ code: 'maxThickness', actual: pkg.d3, limit: 5 });
+        else reasons.push({ code: 'compactSize', actual: pkg.d1, limit: 25 });
+        return { eligible: false, baseFee: 450, reasons, cautions: [] };
+      }
+    },
+    {
+      id: 'letterpack-plus',
+      carrier: 'jp-post',
+      tracking: true,
+      anonymous: false,
+      dropoff: 'faceToFace',
+      materialFee: 0,
+      envelopeIncluded: true,
+      maxWeight: 4000,
+      limitSummary: '34×24.8cm (マチ可) · ≤4kg',
+      evaluate(pkg) {
+        const reasons = [];
+        const gusset = Math.max(0, pkg.d3 - 3);
+        if (pkg.d3 > 12 + EPS) reasons.push({ code: 'maxThickness', actual: pkg.d3, limit: 12 });
+        if (pkg.d1 + gusset > 34 + EPS) reasons.push({ code: 'pouchLength', actual: round1(pkg.d1 + gusset), limit: 34 });
+        if (pkg.d2 + gusset > 24.8 + EPS) reasons.push({ code: 'pouchWidth', actual: round1(pkg.d2 + gusset), limit: 24.8 });
+        if (pkg.g > 4000 + EPS) reasons.push({ code: 'maxWeight', actual: pkg.g, limit: 4000 });
+        const cautions = [];
+        if (!reasons.length && pkg.d3 > 3 + EPS) cautions.push('gussetFold');
+        return { eligible: reasons.length === 0, baseFee: 600, reasons, cautions };
+      }
+    },
+    {
+      id: 'rakuraku-takkyubin',
+      carrier: 'mercari',
+      tracking: true,
+      anonymous: true,
+      dropoff: 'yamatoOrCvs',
+      materialFee: 0,
+      maxWeight: 25000,
+      limitSummary: '計60〜160cm · ≤25kg',
+      evaluate(pkg) {
+        const tier = RAKURAKU_PARCEL_TIERS.find(t => pkg.sum <= t.maxSum + EPS && pkg.g <= t.maxWeight + EPS);
+        if (tier) {
+          return {
+            eligible: true,
+            baseFee: tier.price,
+            reasons: [],
+            cautions: [],
+            tierSize: tier.size
+          };
+        }
+        const reasons = [];
+        if (pkg.sum > 160 + EPS) reasons.push({ code: 'maxSum', actual: pkg.sum, limit: 160 });
+        if (pkg.g > 25000 + EPS) reasons.push({ code: 'maxWeight', actual: pkg.g, limit: 25000 });
+        return { eligible: false, baseFee: 1700, reasons, cautions: [] };
+      }
+    },
+    {
+      id: 'yuyu-yupack',
+      carrier: 'mercari',
+      tracking: true,
+      anonymous: true,
+      dropoff: 'postOfficeOrLawson',
+      materialFee: 0,
+      maxWeight: 25000,
+      limitSummary: '計60〜170cm · ≤25kg',
+      evaluate(pkg) {
+        const tier = YUYU_PARCEL_TIERS.find(t => pkg.sum <= t.maxSum + EPS && pkg.g <= t.maxWeight + EPS);
+        if (tier) {
+          const cautions = tier.size >= 120 ? ['postOfficeOnly120'] : [];
+          return {
+            eligible: true,
+            baseFee: tier.price,
+            reasons: [],
+            cautions,
+            tierSize: tier.size
+          };
+        }
+        const reasons = [];
+        if (pkg.sum > 170 + EPS) reasons.push({ code: 'maxSum', actual: pkg.sum, limit: 170 });
+        if (pkg.g > 25000 + EPS) reasons.push({ code: 'maxWeight', actual: pkg.g, limit: 25000 });
+        return { eligible: false, baseFee: 1900, reasons, cautions: [] };
+      }
+    }
+  ];
+}
+
+const RULES = buildRules();
+
+function evaluateShipping(input, options = {}) {
+  const pkg = normalizeInput(input);
+  if (!pkg) return { valid: false, pkg: null, eligible: [], ineligible: [] };
+
+  const scope = options.scope || 'all';
+  const includeMaterials = options.includeMaterials !== false;
+  const eligible = [];
+  const ineligible = [];
+
+  for (const rule of RULES) {
+    if (scope !== 'all' && rule.carrier !== scope) continue;
+    const res = rule.evaluate(pkg);
+    const matFee = includeMaterials ? rule.materialFee : 0;
+    const totalPrice = res.baseFee + matFee;
+    const item = {
+      id: rule.id,
+      carrier: rule.carrier,
+      tracking: rule.tracking,
+      anonymous: rule.anonymous,
+      dropoff: rule.dropoff,
+      baseFee: res.baseFee,
+      materialFee: rule.materialFee,
+      totalPrice,
+      envelopeIncluded: Boolean(rule.envelopeIncluded),
+      limitSummary: rule.limitSummary,
+      eligible: res.eligible,
+      reasons: res.reasons,
+      cautions: res.cautions,
+      variant: res.variant || null,
+      tierSize: res.tierSize || null
+    };
+    if (res.eligible) eligible.push(item);
+    else ineligible.push(item);
+  }
+
+  eligible.sort((a, b) => {
+    if (a.totalPrice !== b.totalPrice) return a.totalPrice - b.totalPrice;
+    if (a.tracking !== b.tracking) return a.tracking ? -1 : 1;
+    if (a.anonymous !== b.anonymous) return a.anonymous ? -1 : 1;
+    return a.id.localeCompare(b.id);
+  });
+
+  ineligible.sort((a, b) => a.totalPrice - b.totalPrice);
+
+  return {
+    valid: true,
+    rateEffectiveDate: RATE_EFFECTIVE_DATE,
+    pkg,
+    eligible,
+    ineligible
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { RATE_EFFECTIVE_DATE, evaluateShipping, normalizeInput };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const STORAGE_LANG_KEY = 'jp-post-size.language';
+const STORAGE_STATE_KEY = 'jp-post-size.state.v1';
+const STATE_SCHEMA_VERSION = 1;
+const DEFAULT_STATE = { l: '22', w: '15', h: '2.5', g: '150', scope: 'all', includeMaterials: true };
+
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastMsg = el('toastMsg');
+const toastUndo = el('toastUndo');
+const dimL = el('dimL');
+const dimW = el('dimW');
+const dimH = el('dimH');
+const weightG = el('weightG');
+const includeMaterials = el('includeMaterials');
+const shareBtn = el('share');
+const fatalBanner = el('fatalBanner');
+const fatalRecover = el('fatalRecover');
+
+let toastTimer = 0;
+let undoSnapshot = null;
+let lastResult = null;
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:jp-post-size:v002:' + STORAGE_LANG_KEY)); } catch {}
+
+const state = loadInitialState();
+
+function safeReadStorage(key) {
+  try {
+    const raw = localStorage.getItem('archive:jp-post-size:v002:' + key);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+function safeWriteStorage(key, value) {
+  try {
+    localStorage.setItem('archive:jp-post-size:v002:' + key, JSON.stringify(value));
+  } catch {}
+}
+
+function parseHashParams() {
+  const hash = location.hash.startsWith('#') ? location.hash.slice(1) : '';
+  if (!hash) return null;
+  const params = new URLSearchParams(hash);
+  const next = {};
+  let hasAny = false;
+  for (const key of ['l', 'w', 'h', 'g']) {
+    const v = params.get(key);
+    if (v !== null && v !== '' && Number.isFinite(Number(v)) && Number(v) >= 0) {
+      next[key] = v;
+      hasAny = true;
+    }
+  }
+  const sc = params.get('scope');
+  if (sc && ['all', 'mercari', 'jp-post'].includes(sc)) {
+    next.scope = sc;
+    hasAny = true;
+  }
+  const mat = params.get('mat');
+  if (mat === '0' || mat === '1') {
+    next.includeMaterials = mat === '1';
+    hasAny = true;
+  }
+  return hasAny ? next : null;
+}
+
+function loadInitialState() {
+  const saved = safeReadStorage(STORAGE_STATE_KEY);
+  const base = { ...DEFAULT_STATE };
+  if (saved && saved.schemaVersion === STATE_SCHEMA_VERSION) {
+    for (const k of ['l', 'w', 'h', 'g']) {
+      if (typeof saved[k] === 'string') base[k] = saved[k];
+    }
+    if (['all', 'mercari', 'jp-post'].includes(saved.scope)) base.scope = saved.scope;
+    if (typeof saved.includeMaterials === 'boolean') base.includeMaterials = saved.includeMaterials;
+  }
+  const fromHash = parseHashParams();
+  if (fromHash) {
+    return { ...base, ...fromHash };
+  }
+  return base;
+}
+
+function persistState() {
+  safeWriteStorage(STORAGE_STATE_KEY, {
+    schemaVersion: STATE_SCHEMA_VERSION,
+    l: state.l,
+    w: state.w,
+    h: state.h,
+    g: state.g,
+    scope: state.scope,
+    includeMaterials: state.includeMaterials
+  });
+}
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function dict() {
+  return messages[currentLang()] || messages.en;
+}
+
+function fmt(template, vars) {
+  let out = String(template || '');
+  for (const [k, v] of Object.entries(vars || {})) {
+    out = out.replaceAll('{' + k + '}', String(v));
+  }
+  return out;
+}
+
+function showToast(message, durationMs = 1800, actionLabel = '', onAction = null) {
+  if (!toast || !toastMsg) return;
+  clearTimeout(toastTimer);
+  toastMsg.textContent = String(message ?? '');
+  if (actionLabel && typeof onAction === 'function') {
+    toastUndo.textContent = actionLabel;
+    toastUndo.hidden = false;
+    toast.classList.add('has-action');
+    toastUndo.onclick = () => {
+      hideToast();
+      onAction();
+    };
+  } else {
+    toastUndo.hidden = true;
+    toast.classList.remove('has-action');
+    toastUndo.onclick = null;
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(hideToast, durationMs);
+}
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  if (!toast) return;
+  toast.classList.remove('show', 'has-action');
+  if (toastUndo) {
+    toastUndo.hidden = true;
+    toastUndo.onclick = null;
+  }
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+function renderRichText(node, text) {
+  const parts = String(text || '').split(/(\*\*[^*]+\*\*)/g);
+  const frag = document.createDocumentFragment();
+  for (const part of parts) {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      const strong = document.createElement('strong');
+      strong.textContent = part.slice(2, -2);
+      frag.append(strong);
+    } else {
+      frag.append(part);
+    }
+  }
+  node.replaceChildren(frag);
+}
+
+function renderHeaderVersion() {
+  const verEl = el('version');
+  if (!verEl) return;
+  const rel = typeof RELEASE === 'string' ? RELEASE : 'v001';
+  const verText = document.createTextNode(rel + ' · Beta ');
+  const bySpan = document.createElement('span');
+  bySpan.className = 'byline';
+  bySpan.textContent = 'by TaiOne';
+  verEl.replaceChildren(verText, bySpan);
+}
+
+function tierDisplayName(item, t) {
+  const raw = t['name_' + item.id] || item.id;
+  return item.tierSize ? fmt(raw, { size: item.tierSize }) : raw;
+}
+
+function reasonText(r, t) {
+  const map = {
+    maxLength: 'reasonMaxLength',
+    maxWidth: 'reasonMaxWidth',
+    maxThickness: 'reasonMaxThickness',
+    maxSum: 'reasonMaxSum',
+    maxWeight: 'reasonMaxWeight',
+    postSlot: 'reasonPostSlot',
+    pouchLength: 'reasonPouchLength',
+    pouchWidth: 'reasonPouchWidth',
+    compactSize: 'reasonCompactSize'
+  };
+  return fmt(t[map[r.code]] || r.code, { actual: r.actual, limit: r.limit });
+}
+
+function cautionText(code, t) {
+  const map = {
+    minFlat14x9: 'cautionMinFlat14x9',
+    minLabel14x9: 'cautionMinLabel14x9',
+    minNekopos23x115: 'cautionMinNekopos23x115',
+    postSlotCheck: 'cautionPostSlotCheck',
+    thinBoxBulge: 'cautionThinBoxBulge',
+    gussetFold: 'cautionGussetFold',
+    postOfficeOnly120: 'cautionPostOfficeOnly120'
+  };
+  return t[map[code]] || code;
+}
+
+function dropoffText(code, t) {
+  const key = 'dropoff' + code[0].toUpperCase() + code.slice(1);
+  return t[key] || code;
+}
+
+function yen(n) {
+  return '¥' + Number(n).toLocaleString('en-US');
+}
+
+function syncControlsFromState() {
+  dimL.value = state.l;
+  dimW.value = state.w;
+  dimH.value = state.h;
+  weightG.value = state.g;
+  includeMaterials.checked = state.includeMaterials;
+  for (const btn of document.querySelectorAll('.seg[data-scope]')) {
+    const active = btn.dataset.scope === state.scope;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+  const currentSignature = [state.l, state.w, state.h, state.g].join(',');
+  for (const chip of document.querySelectorAll('.chip[data-preset]')) {
+    chip.classList.toggle('active', chip.dataset.preset === currentSignature);
+  }
+}
+
+function renderResults() {
+  const t = dict();
+  const res = evaluateShipping(
+    { l: state.l, w: state.w, h: state.h, g: state.g },
+    { scope: state.scope, includeMaterials: state.includeMaterials }
+  );
+  lastResult = res;
+
+  const summarySpec = el('summarySpec');
+  const cheapestBanner = el('cheapestBanner');
+  const cheapestName = el('cheapestName');
+  const cheapestDetail = el('cheapestDetail');
+  const cheapestPrice = el('cheapestPrice');
+  const eligibleList = el('eligibleList');
+  const ineligibleDetails = el('ineligibleDetails');
+  const ineligibleSummary = el('ineligibleSummary');
+  const ineligibleList = el('ineligibleList');
+  const emptyMsg = el('emptyMsg');
+
+  if (!res.valid) {
+    summarySpec.textContent = t.summaryEmpty;
+    cheapestBanner.hidden = true;
+    eligibleList.replaceChildren();
+    ineligibleDetails.hidden = true;
+    emptyMsg.hidden = true;
+    shareBtn.disabled = true;
+    return;
+  }
+
+  const pkg = res.pkg;
+  const weightText = pkg.weightUnknown ? t.weightUnknownTag : pkg.g + ' g';
+  summarySpec.textContent = fmt(t.summarySpec, {
+    d1: pkg.d1,
+    d2: pkg.d2,
+    d3: pkg.d3,
+    sum: pkg.sum,
+    weight: weightText
+  });
+
+  if (res.eligible.length === 0) {
+    cheapestBanner.hidden = true;
+    eligibleList.replaceChildren();
+    emptyMsg.textContent = t.noMatches;
+    emptyMsg.hidden = false;
+    shareBtn.disabled = true;
+  } else {
+    emptyMsg.hidden = true;
+    shareBtn.disabled = false;
+    const top = res.eligible[0];
+    cheapestBanner.hidden = false;
+    cheapestName.textContent = tierDisplayName(top, t);
+    const metaBits = [
+      top.carrier === 'mercari' ? t.carrierMercari : t.carrierJpPost,
+      top.tracking ? t.tagTracking : t.tagNoTracking,
+      top.anonymous ? t.tagAnonymous : null,
+      dropoffText(top.dropoff, t)
+    ].filter(Boolean);
+    cheapestDetail.textContent = metaBits.join(' · ');
+    cheapestPrice.textContent = yen(top.totalPrice);
+
+    const frag = document.createDocumentFragment();
+    res.eligible.forEach((item, idx) => {
+      const li = document.createElement('li');
+      li.className = 'tier-card' + (idx === 0 ? ' is-top' : '');
+
+      const main = document.createElement('div');
+      main.className = 'tier-main';
+
+      const titleLine = document.createElement('div');
+      titleLine.className = 'tier-title-line';
+      const rank = document.createElement('span');
+      rank.className = 'tier-rank';
+      rank.textContent = '#' + (idx + 1);
+      const carrier = document.createElement('span');
+      carrier.className = 'carrier-tag ' + (item.carrier === 'mercari' ? 'is-mercari' : 'is-jp');
+      carrier.textContent = item.carrier === 'mercari' ? t.carrierMercari : t.carrierJpPost;
+      const name = document.createElement('span');
+      name.className = 'tier-name';
+      name.textContent = tierDisplayName(item, t);
+      titleLine.append(rank, carrier, name);
+
+      const tags = document.createElement('div');
+      tags.className = 'tier-tags';
+      const addPill = (text, good = false) => {
+        const s = document.createElement('span');
+        s.className = 'tag-pill' + (good ? ' is-good' : '');
+        s.textContent = text;
+        tags.append(s);
+      };
+      addPill(item.tracking ? t.tagTracking : t.tagNoTracking, item.tracking);
+      if (item.anonymous) addPill(t.tagAnonymous, true);
+      addPill(dropoffText(item.dropoff, t));
+      addPill(item.limitSummary);
+      if (item.variant === 'compactBox') addPill(t.variantCompactBox);
+      else if (item.variant === 'compactThin') addPill(t.variantCompactThin);
+
+      main.append(titleLine, tags);
+
+      for (const c of item.cautions) {
+        const warn = document.createElement('div');
+        warn.className = 'tier-caution';
+        warn.textContent = cautionText(c, t);
+        main.append(warn);
+      }
+
+      const priceCol = document.createElement('div');
+      priceCol.className = 'tier-price-col';
+      const price = document.createElement('div');
+      price.className = 'tier-price';
+      price.dir = 'ltr';
+      price.textContent = yen(item.totalPrice);
+      priceCol.append(price);
+
+      if (item.materialFee > 0) {
+        const sub = document.createElement('div');
+        sub.className = 'tier-subprice';
+        sub.dir = 'ltr';
+        sub.textContent = state.includeMaterials
+          ? fmt(t.tagMaterialFee, { base: item.baseFee, mat: item.materialFee })
+          : fmt(t.tagBaseOnly, { base: item.baseFee });
+        priceCol.append(sub);
+      } else if (item.envelopeIncluded) {
+        const sub = document.createElement('div');
+        sub.className = 'tier-subprice';
+        sub.textContent = t.tagEnvelopeIncluded;
+        priceCol.append(sub);
+      }
+
+      li.append(main, priceCol);
+      frag.append(li);
+    });
+    eligibleList.replaceChildren(frag);
+  }
+
+  if (res.ineligible.length > 0) {
+    ineligibleDetails.hidden = false;
+    ineligibleSummary.textContent = fmt(t.ineligibleHeading, { count: res.ineligible.length });
+    const inFrag = document.createDocumentFragment();
+    for (const item of res.ineligible) {
+      const li = document.createElement('li');
+      li.className = 'ineligible-item';
+      const title = document.createElement('strong');
+      title.textContent = tierDisplayName(item, t) + ' (' + yen(item.totalPrice) + ')';
+      const reason = document.createElement('span');
+      reason.className = 'ineligible-reason';
+      reason.textContent = item.reasons.map(r => reasonText(r, t)).join(' · ');
+      li.append(title, reason);
+      inFrag.append(li);
+    }
+    ineligibleList.replaceChildren(inFrag);
+  } else {
+    ineligibleDetails.hidden = true;
+    ineligibleList.replaceChildren();
+  }
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code] || messages.en;
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    node.textContent = t[node.dataset.text];
+  }
+  for (const node of document.querySelectorAll('[data-rich]')) {
+    renderRichText(node, t[node.dataset.rich]);
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'jp-post-size', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  renderResults();
+}
+
+function buildShareUrl() {
+  const base = location.protocol === 'file:'
+    ? 'https://peterkuo.github.io/jp-post-size/'
+    : location.origin + location.pathname;
+  const params = new URLSearchParams({
+    l: state.l,
+    w: state.w,
+    h: state.h,
+    g: state.g || '',
+    scope: state.scope,
+    mat: state.includeMaterials ? '1' : '0'
+  });
+  return base + '#' + params.toString();
+}
+
+function buildSharePayload() {
+  const t = dict();
+  const top = lastResult?.eligible?.[0];
+  if (!top) return null;
+  const pkg = lastResult.pkg;
+  const weightText = pkg.weightUnknown ? t.weightUnknownTag : pkg.g + 'g';
+  const lines = [
+    t.appTitle + ' (' + pkg.d1 + '×' + pkg.d2 + '×' + pkg.d3 + 'cm / ' + weightText + ')',
+    t.cheapestLabel + ': ' + tierDisplayName(top, t) + ' — ' + yen(top.totalPrice),
+    buildShareUrl()
+  ];
+  return {
+    title: t.appTitle,
+    text: lines.join('\n'),
+    url: buildShareUrl()
+  };
+}
+
+async function handleShare() {
+  const payload = buildSharePayload();
+  const t = dict();
+  if (!payload) return;
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: payload.title, text: payload.text });
+      showToast(t.sharedToast);
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(payload.text);
+      showToast(t.copiedToast);
+      return;
+    }
+  } catch {}
+  showToast(payload.url, 3200);
+}
+
+function updateAndRender() {
+  persistState();
+  syncControlsFromState();
+  renderResults();
+}
+
+// Wire controls
+renderHeaderVersion();
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) {
+  language.add(new Option(text.name, code));
+}
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:jp-post-size:v002:' + STORAGE_LANG_KEY, choice);
+    else localStorage.removeItem('archive:jp-post-size:v002:' + STORAGE_LANG_KEY);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+el('help').onclick = () => dialog.showModal();
+
+for (const [inputEl, key] of [[dimL, 'l'], [dimW, 'w'], [dimH, 'h'], [weightG, 'g']]) {
+  inputEl.addEventListener('focus', () => {
+    try { inputEl.select(); } catch {}
+  });
+  inputEl.addEventListener('input', () => {
+    state[key] = inputEl.value;
+    updateAndRender();
+  });
+}
+
+for (const chip of document.querySelectorAll('.chip[data-preset]')) {
+  chip.addEventListener('click', () => {
+    const [l, w, h, g] = chip.dataset.preset.split(',');
+    state.l = l;
+    state.w = w;
+    state.h = h;
+    state.g = g;
+    updateAndRender();
+  });
+}
+
+for (const btn of document.querySelectorAll('.seg[data-scope]')) {
+  btn.addEventListener('click', () => {
+    state.scope = btn.dataset.scope;
+    updateAndRender();
+  });
+}
+
+includeMaterials.addEventListener('change', () => {
+  state.includeMaterials = includeMaterials.checked;
+  updateAndRender();
+});
+
+el('reset').addEventListener('click', () => {
+  const t = dict();
+  undoSnapshot = { ...state };
+  state.l = '';
+  state.w = '';
+  state.h = '';
+  state.g = '';
+  updateAndRender();
+  showToast(t.resetToast, 4500, t.undo, () => {
+    if (!undoSnapshot) return;
+    Object.assign(state, undoSnapshot);
+    undoSnapshot = null;
+    updateAndRender();
+    showToast(dict().restoredToast);
+  });
+});
+
+shareBtn.addEventListener('click', handleShare);
+
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.key === '?' && !dialog.open && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+    event.preventDefault();
+    dialog.showModal();
+  }
+});
+
+// Global error escape hatch
+function showFatalBanner() {
+  if (fatalBanner) fatalBanner.hidden = false;
+}
+window.addEventListener('error', showFatalBanner);
+window.addEventListener('unhandledrejection', showFatalBanner);
+if (fatalRecover) {
+  fatalRecover.addEventListener('click', () => {
+    try { localStorage.removeItem('archive:jp-post-size:v002:' + STORAGE_STATE_KEY); } catch {}
+    try { localStorage.removeItem('archive:jp-post-size:v002:' + STORAGE_LANG_KEY); } catch {}
+    Object.assign(state, DEFAULT_STATE);
+    choice = undefined;
+    fatalBanner.hidden = true;
+    syncControlsFromState();
+    translate();
+  });
+}
+
+syncControlsFromState();
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'jp-post-size-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  const lang = messages[document.documentElement.lang] ? document.documentElement.lang : 'en';
+  link.textContent = messages[lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
